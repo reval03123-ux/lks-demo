@@ -1,0 +1,441 @@
+:root {
+  --bg-app: #0f1318;
+  --bg-panel: #161b22;
+  --bg-elevated: #1e252e;
+  --bg-pitch-stage: #11161c;
+  --border-color: #2a323d;
+  --text-main: #eef1ea;
+  --text-muted: #8b949e;
+  --accent: #f59e0b;
+}
+
+[data-theme="light"] {
+  --bg-app: #eef1f5;
+  --bg-panel: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --bg-pitch-stage: #e2e8f0;
+  --border-color: #cbd5e1;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  background: var(--bg-app);
+  color: var(--text-main);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+}
+
+.topbar {
+  height: 48px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  flex-shrink: 0;
+}
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 52px 1fr 250px;
+}
+
+.toolbar {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border-color);
+}
+
+.pitch-stage {
+  background: var(--bg-pitch-stage);
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.sidebar {
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border-color);
+  padding: 10px;
+  overflow-y: auto;
+}
+
+.statusbar {
+  height: 30px;
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.pitch-viewport {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.pitch-board {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+}
+
+#pitchSvg {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
+  touch-action: none;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand-title {
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+.brand-subtitle {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-text,
+.btn-icon {
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-text {
+  padding: 5px 11px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.btn-icon {
+  width: 30px;
+  height: 30px;
+}
+.btn-icon img,
+.tool-btn img {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+.tool-btn svg {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+/* Trik agar ikon putih dari icons/*.svg berubah hitam di Light Mode */
+[data-theme="light"] .btn-icon img,
+[data-theme="light"] .tool-btn img {
+  filter: brightness(0);
+}
+
+.toolbar {
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  overflow-y: auto;
+}
+.tool-divider {
+  width: 24px;
+  height: 1px;
+  background: var(--border-color);
+  margin: 3px 0;
+}
+.tool-btn {
+  width: 36px;
+  height: 34px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-main);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.tool-btn:hover {
+  background: var(--bg-elevated);
+}
+.tool-btn.active {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.formation-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.formation-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+.home-badge .team-label {
+  color: #e04f3d;
+  font-weight: 800;
+  font-size: 0.72rem;
+}
+.away-badge .team-label {
+  color: #0ea5e9;
+  font-weight: 800;
+  font-size: 0.72rem;
+}
+.formation-badge select {
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 9px 10px;
+}
+.panel-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  border-left: 3px solid var(--accent);
+  padding-left: 6px;
+}
+.swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.swatch.active {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+#pitchColorPicker {
+  width: 26px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.roster-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.roster-tab {
+  padding: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 5px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.roster-tab.active {
+  background: var(--accent);
+  color: #111;
+  border-color: var(--accent);
+}
+.roster-list {
+  max-height: 170px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.roster-row {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 4px;
+}
+.roster-row input {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: 0.74rem;
+  min-width: 0;
+}
+.roster-row input.num-input {
+  text-align: center;
+  font-weight: 700;
+}
+.empty-hint {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+.stats-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.stat-row strong {
+  color: var(--text-main);
+}
+
+.pitch-stage {
+  position: relative;
+}
+.zoom-controls {
+  position: absolute;
+  right: 22px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 3;
+}
+.zoom-controls button {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.zoom-controls button img {
+  width: 14px;
+  height: 14px;
+}
+[data-theme="light"] .zoom-controls button img {
+  filter: brightness(0);
+}
+
+@media (max-width: 1100px) {
+  .workspace {
+    grid-template-columns: 46px 1fr 220px;
+  }
+}
+@media (max-width: 860px) {
+  body {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+  .workspace {
+    grid-template-columns: 46px 1fr;
+    grid-template-rows: minmax(420px, 65dvh) auto;
+  }
+  .sidebar {
+    grid-column: 1 / -1;
+    border-left: none;
+    border-top: 1px solid var(--border-color);
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .sidebar .panel {
+    flex: 1 1 200px;
+  }
+}
+@media (max-width: 560px) {
+  .brand-subtitle {
+    display: none;
+  }
+  .workspace {
+    grid-template-columns: 40px 1fr;
+  }
+  .tool-btn {
+    width: 30px;
+    height: 30px;
+  }
+  .formation-badge {
+    padding: 3px 6px;
+  }
+  .formation-badge select {
+    font-size: 0.7rem;
+  }
+}

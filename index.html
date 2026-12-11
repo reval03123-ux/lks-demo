@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Matchboard - Tactical Whiteboard</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-title">MATCHBOARD</span>
+        <span class="brand-subtitle">tactical whiteboard</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnClear" class="btn-text" title="Clear board">
+          Clear
+        </button>
+        <button id="btnUndo" class="btn-icon" title="Undo (Ctrl+Z)" disabled>
+          &#8630;
+        </button>
+        <button id="btnRedo" class="btn-icon" title="Redo (Ctrl+Y)" disabled>
+          &#8631;
+        </button>
+        <button id="btnExportSvg" class="btn-icon" title="Export SVG">
+          <img src="icons/download.svg" alt="Export SVG" />
+        </button>
+        <button id="btnExportPng" class="btn-icon" title="Export PNG">
+          <img src="icons/export-image.svg" alt="Export PNG" />
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="toolbar">
+        <!-- Grup 1: Move & Eraser -->
+        <button class="tool-btn" data-tool="move" title="Move Player">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M5 3l14 7-6 2-2 6L5 3z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        <button class="tool-btn" data-tool="eraser" title="Eraser">
+          <img src="icons/eraser.svg" alt="Eraser" />
+        </button>
+
+        <div class="tool-divider"></div>
+
+        <!-- Grup 2: Cone & Note -->
+        <button class="tool-btn" data-tool="cone" title="Place Cone">
+          <img src="icons/cone.svg" alt="Cone" />
+        </button>
+        <button class="tool-btn" data-tool="note" title="Add Text Note">
+          T
+        </button>
+
+        <div class="tool-divider"></div>
+
+        <!-- Grup 3: Arrow Family -->
+        <button
+          class="tool-btn"
+          data-tool="arrow-straight"
+          title="Straight Arrow"
+        >
+          <img src="icons/arrow.svg" alt="Straight Arrow" />
+        </button>
+        <button
+          class="tool-btn"
+          data-tool="arrow-run"
+          title="Run / Curved Arrow"
+        >
+          <img src="icons/arrow-run.svg" alt="Run Arrow" />
+        </button>
+        <button class="tool-btn" data-tool="arrow-pass" title="Pass Arrow">
+          <img src="icons/arrow-pass.svg" alt="Pass Arrow" />
+        </button>
+        <button class="tool-btn" data-tool="arrow-press" title="Pressing Arrow">
+          <img src="icons/arrow-press.svg" alt="Pressing Arrow" />
+        </button>
+        <button class="tool-btn" data-tool="line" title="Plain Line">
+          <img src="icons/line.svg" alt="Line" />
+        </button>
+        <button class="tool-btn" data-tool="link" title="Link Teammates">
+          <svg viewBox="0 0 24 24">
+            <circle
+              cx="6.5"
+              cy="17.5"
+              r="2.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            />
+            <circle
+              cx="17.5"
+              cy="6.5"
+              r="2.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            />
+            <path
+              d="M8.5 15.5l7-7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-dasharray="2.5 2.5"
+            />
+          </svg>
+        </button>
+        <button class="tool-btn" data-tool="path" title="Passing Path (BFS)">
+          <svg viewBox="0 0 24 24">
+            <circle cx="5" cy="18" r="2" fill="currentColor" />
+            <circle cx="11" cy="10" r="2" fill="currentColor" />
+            <circle cx="19" cy="6" r="2" fill="currentColor" />
+            <path
+              d="M6.2 16.4L9.8 11.6M12.7 9.1L17.3 6.9"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            />
+          </svg>
+        </button>
+
+        <div class="tool-divider"></div>
+
+        <!-- Grup 4: Zoom & Theme -->
+        <button id="btnToolZoomIn" class="tool-btn" title="Zoom In">+</button>
+        <button id="btnToolZoomOut" class="tool-btn" title="Zoom Out">
+          &minus;
+        </button>
+        <button id="btnThemeToggle" class="tool-btn" title="Toggle Light/Dark">
+          &#9790;
+        </button>
+      </aside>
+      <section class="pitch-stage" id="pitchStage">
+        <div class="formation-bar">
+          <div class="formation-badge home-badge">
+            <span class="team-label">HOME</span>
+            <select id="homeFormation">
+              <option value="">Choose Formation</option>
+              <option value="4-4-2">4-4-2</option>
+              <option value="4-3-3">4-3-3</option>
+              <option value="3-5-2">3-5-2</option>
+              <option value="4-5-1">4-5-1</option>
+              <option value="3-4-3">3-4-3</option>
+              <option value="5-3-2">5-3-2</option>
+            </select>
+          </div>
+
+          <div class="zoom-controls">
+            <button id="btnZoomIn" title="Zoom In">+</button>
+            <button id="btnZoomOut" title="Zoom Out">&minus;</button>
+            <button id="btnZoomReset" title="Reset Zoom">
+              <img src="icons/frame.svg" alt="Reset Zoom" />
+            </button>
+          </div>
+
+          <div class="formation-badge away-badge">
+            <span class="team-label">AWAY</span>
+            <select id="awayFormation">
+              <option value="">Choose Formation</option>
+              <option value="4-4-2">4-4-2</option>
+              <option value="4-3-3">4-3-3</option>
+              <option value="3-5-2">3-5-2</option>
+              <option value="4-5-1">4-5-1</option>
+              <option value="3-4-3">3-4-3</option>
+              <option value="5-3-2">5-3-2</option>
+            </select>
+          </div>
+        </div>
+        <div class="pitch-viewport" id="pitchViewport">
+          <div class="pitch-board" id="pitchBoard">
+            <svg
+              id="pitchSvg"
+              viewBox="0 0 1050 680"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <marker
+                  id="arrowhead-white"
+                  markerWidth="10"
+                  markerHeight="7"
+                  refX="8"
+                  refY="3.5"
+                  orient="auto"
+                >
+                  <polygon points="0 0, 10 3.5, 0 7" fill="#f8fafc" />
+                </marker>
+                <marker
+                  id="arrowhead-amber"
+                  markerWidth="10"
+                  markerHeight="7"
+                  refX="8"
+                  refY="3.5"
+                  orient="auto"
+                >
+                  <polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b" />
+                </marker>
+                <marker
+                  id="arrowhead-red"
+                  markerWidth="10"
+                  markerHeight="7"
+                  refX="8"
+                  refY="3.5"
+                  orient="auto"
+                >
+                  <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444" />
+                </marker>
+                <marker
+                  id="arrowhead-cyan"
+                  markerWidth="10"
+                  markerHeight="7"
+                  refX="8"
+                  refY="3.5"
+                  orient="auto"
+                >
+                  <polygon points="0 0, 10 3.5, 0 7" fill="#38bdf8" />
+                </marker>
+              </defs>
+              <!-- Layer 1: Rumput & Garis Lapangan -->
+              <g id="layer-pitch">
+                <rect
+                  id="pitchBg"
+                  x="0"
+                  y="0"
+                  width="1050"
+                  height="680"
+                  fill="#1e5631"
+                />
+                <!-- Garis Lapangan -->
+                <g
+                  fill="none"
+                  stroke="rgba(255,255,255,0.75)"
+                  stroke-width="2.2"
+                >
+                  <rect x="45" y="30" width="960" height="620" />
+                  <line x1="525" y1="30" x2="525" y2="650" />
+                  <circle cx="525" cy="340" r="84" />
+                  <circle
+                    cx="525"
+                    cy="340"
+                    r="4"
+                    fill="rgba(255,255,255,0.85)"
+                  />
+                  <!-- Kotak Penalti Kiri -->
+                  <rect x="45" y="155" width="152" height="370" />
+                  <rect x="45" y="255" width="52" height="170" />
+                  <rect x="33" y="303" width="12" height="74" />
+                  <circle
+                    cx="147"
+                    cy="340"
+                    r="3.5"
+                    fill="rgba(255,255,255,0.85)"
+                  />
+                  <path d="M 197 274 A 84 84 0 0 1 197 406" />
+                  <!-- Kotak Penalti Kanan -->
+                  <rect x="853" y="155" width="152" height="370" />
+                  <rect x="953" y="255" width="52" height="170" />
+                  <rect x="1005" y="303" width="12" height="74" />
+                  <circle
+                    cx="903"
+                    cy="340"
+                    r="3.5"
+                    fill="rgba(255,255,255,0.85)"
+                  />
+                  <path d="M 853 274 A 84 84 0 0 0 853 406" />
+                  <!-- Busur Sudut (Corner Arcs) -->
+                  <path d="M 45 44 A 14 14 0 0 0 59 30" />
+                  <path d="M 991 30 A 14 14 0 0 0 1005 44" />
+                  <path d="M 1005 636 A 14 14 0 0 0 991 650" />
+                  <path d="M 59 650 A 14 14 0 0 0 45 636" />
+                </g>
+              </g>
+
+              <!-- Layer 2-5: Wadah kosong untuk diisi JavaScript nanti -->
+              <g id="layer-links"></g>
+              <g id="layer-arrows"></g>
+              <g id="layer-markers"></g>
+              <g id="layer-preview"></g>
+            </svg>
+          </div>
+        </div>
+      </section>
+      <aside class="sidebar">
+        <div class="panel">
+          <h3 class="panel-title">PITCH COLOR</h3>
+          <div class="swatch-row" id="pitchSwatches">
+            <button
+              class="swatch active"
+              data-color="#1e5631"
+              style="background: #1e5631"
+            ></button>
+            <button
+              class="swatch"
+              data-color="#1f3b5c"
+              style="background: #1f3b5c"
+            ></button>
+            <button
+              class="swatch"
+              data-color="#2b303a"
+              style="background: #2b303a"
+            ></button>
+            <input
+              type="color"
+              id="pitchColorPicker"
+              value="#1e5631"
+              title="Custom Pitch Color"
+            />
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">SQUAD COLORS</h3>
+          <div class="swatch-row" id="homeSwatches">
+            <button
+              class="swatch active"
+              data-color="#e04f3d"
+              style="background: #e04f3d"
+            ></button>
+            <button
+              class="swatch"
+              data-color="#eab308"
+              style="background: #eab308"
+            ></button>
+            <button
+              class="swatch"
+              data-color="#8b5cf6"
+              style="background: #8b5cf6"
+            ></button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">AWAY COLORS</h3>
+          <div class="swatch-row" id="awaySwatches">
+            <button
+              class="swatch active"
+              data-color="#0ea5e9"
+              style="background: #0ea5e9"
+            ></button>
+            <button
+              class="swatch"
+              data-color="#10b981"
+              style="background: #10b981"
+            ></button>
+            <button
+              class="swatch"
+              data-color="#ec4899"
+              style="background: #ec4899"
+            ></button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">GOALKEEPER COLOR</h3>
+          <div class="swatch-row" id="gkSwatches">
+            <button
+              class="swatch active"
+              data-color="#f59e0b"
+              style="background: #f59e0b"
+            ></button>
+            <button
+              class="swatch"
+              data-color="#a3e635"
+              style="background: #a3e635"
+            ></button>
+            <button
+              class="swatch"
+              data-color="#f43f5e"
+              style="background: #f43f5e"
+            ></button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">TEAM ROSTER</h3>
+          <div class="roster-tabs">
+            <button class="roster-tab active" data-team="home">HOME</button>
+            <button class="roster-tab" data-team="away">AWAY</button>
+          </div>
+          <div id="rosterList" class="roster-list">
+            <p class="empty-hint">No players yet. Pick a formation above.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">SELECTION</h3>
+          <div id="selectionContent">
+            <p class="empty-hint">
+              Nothing selected. Click a marker on the pitch.
+            </p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">BOARD STATS</h3>
+          <div class="stats-grid">
+            <div class="stat-row">
+              <span>Home players</span><strong id="statHome">0</strong>
+            </div>
+            <div class="stat-row">
+              <span>Away players</span><strong id="statAway">0</strong>
+            </div>
+            <div class="stat-row">
+              <span>Arrows drawn</span><strong id="statArrows">0</strong>
+            </div>
+            <div class="stat-row">
+              <span>Cones</span><strong id="statCones">0</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="statusbar">
+      <span id="statusText">Tool: none - pick a tool to begin</span>
+    </footer>
+  </body>
+</html>
